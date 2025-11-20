@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Minha Agenda{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-11">
+        <div class="card-custom p-5 shadow-lg">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <h1 class="h2 fw-bold text-white mb-0">Minha Agenda</h1>
+                <div class="d-flex gap-3">
+                    <button onclick="toggleDarkMode()" class="btn btn-outline-light btn-lg px-4">Modo Escuro</button>
+                    <a href="{{ url_for('event_form') }}" class="btn btn-primary btn-lg px-5 shadow">Novo Evento</a>
+                </div>
+            </div>
+            <div id="calendar"></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE AÇÕES -->
+<div class="modal fade" id="eventModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold fs-4">Ações do Evento</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-5">
+                <h4 id="eventName" class="mb-5 text-white"></h4>
+                <div class="d-grid gap-4 col-9 mx-auto">
+                    <a href="#" id="editBtn" class="btn btn-primary btn-lg rounded-pill shadow-lg fw-bold">Editar Evento</a>
+                    <button id="deleteBtn" class="btn btn-danger btn-lg rounded-pill shadow-lg fw-bold">Excluir Evento</button>
+                </div>
+            </div>
+            <div class="modal-footer border-0 justify-content-center pb-4">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const calendarEl = document.getElementById('calendar');
+        const modal = new bootstrap.Modal(document.getElementById('eventModal'));
+        const eventName = document.getElementById('eventName');
+        const editBtn = document.getElementById('editBtn');
+        const deleteBtn = document.getElementById('deleteBtn');
+
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
+            buttonText: { today: 'Hoje', month: 'Mês', week: 'Semana', day: 'Dia' },
+            locale: 'pt-br',
+            height: 'auto',
+            selectable: true,
+            select: info => location.href = `/event/create?start=${info.startStr}`,
+
+            // ÍCONE PEQUENO E BONITO AGORA APARECE PERFEITO
+            eventContent: function(arg) {
+                const icon = arg.event.extendedProps.icon || 'fa-calendar-day';
+                return {
+                    html: `<div style="display:flex;align-items:center;gap:6px;font-size:0.82rem;font-weight:600;">
+                             <i class="fas ${icon}" style="font-size:0.9em;opacity:0.9;"></i>
+                             <span>${arg.event.title}</span>
+                           </div>`
+                };
+            },
+
+            eventClick: function(info) {
+                eventName.textContent = info.event.title;
+                editBtn.href = `/event/edit/${info.event.id}`;
+                deleteBtn.onclick = () => {
+                    if (confirm("TEM CERTEZA que deseja excluir este evento?")) {
+                        fetch(`/event/delete/${info.event.id}`, { method: 'POST' })
+                            .then(r => r.json())
+                            .then(data => {
+                                if (data.success) {
+                                    modal.hide();
+                                    calendar.refetchEvents();
+                                    alert("Evento excluído com sucesso!");
+                                }
+                            });
+                    }
+                };
+                modal.show();
+            },
+            events: '/events/json'
+        });
+        calendar.render();
+    });
+</script>
+{% endblock %}

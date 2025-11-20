@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-center min-vh-100 py-5">
+    <div class="card bg-white bg-opacity-95 p-5" style="max-width: 420px; width: 100%;">
+        <div class="text-center mb-4">
+            <h1 class="fw-bold text-primary mb-3">Criar Conta</h1>
+            <p class="text-muted">Junte-se à Agenda Pro</p>
+        </div>
+
+        <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-user-plus"></i></span>
+                    {{ form.username(class="form-control form-control-lg", placeholder="Escolha um usuário") }}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                    {{ form.email(class="form-control form-control-lg", placeholder="Seu e-mail") }}
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-key"></i></span>
+                    {{ form.password(class="form-control form-control-lg", placeholder="Crie uma senha forte") }}
+                </div>
+            </div>
+
+            {{ form.submit(class="btn btn-success btn-lg w-100 shadow") }}
+
+            <div class="text-center mt-4">
+                <small class="text-muted">Já tem conta? <a href="{{ url_for('login') }}" class="text-primary fw-bold">Fazer login</a></small>
+            </div>
+        </form>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mt-4">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+    </div>
+</div>
+{% endblock %}

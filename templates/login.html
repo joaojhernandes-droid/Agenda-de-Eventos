@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Agenda Pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-100">
+    <div class="col-md-5 col-lg-4">
+        <div class="card-custom shadow-lg p-5">
+            <div class="text-center mb-5">
+                <h1 class="h2 fw-bold text-white">Bem-vindo</h1>
+                <p class="text-white-50">Faça login na sua Agenda Pro</p>
+            </div>
+
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                <div class="mb-4">
+                    {{ form.username.label(class="form-label text-white fw-semibold") }}
+                    {{ form.username(class="form-control form-control-lg", placeholder="Usuário") }}
+                </div>
+                <div class="mb-4">
+                    {{ form.password.label(class="form-label text-white fw-semibold") }}
+                    {{ form.password(class="form-control form-control-lg", placeholder="Senha") }}
+                </div>
+                <div class="d-grid">
+                    {{ form.submit(class="btn btn-primary btn-lg fw-bold") }}
+                </div>
+            </form>
+
+            <div class="text-center mt-4">
+                <small class="text-white-50">
+                    Dica: use <strong>admin</strong> / <strong>admin</strong>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
